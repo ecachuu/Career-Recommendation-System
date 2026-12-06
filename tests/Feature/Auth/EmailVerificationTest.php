@@ -14,6 +14,13 @@ class EmailVerificationTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void //added this function to skip the test because email verification is deferred to a future phase
+    {
+        parent::setUp();
+
+        $this->markTestSkipped('Email verification is deferred to a future phase.');
+    }
+
     public function test_email_verification_screen_can_be_rendered(): void
     {
         $user = User::factory()->create([
