@@ -31,4 +31,8 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'jsearch' => [
+        'key'  => env('JSEARCH_API_KEY'),
+        'host' => env('JSEARCH_API_HOST', 'jsearch.p.rapidapi.com'),
+    ],
 ];
