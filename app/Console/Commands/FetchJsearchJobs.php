@@ -7,6 +7,7 @@ use App\Models\JobPosting;
 use Illuminate\Console\Command; //untuk bagi command line interface (CLI) dalam Laravel
 use Illuminate\Support\Carbon; //date/time helper to parse timestamps and get current time (now())
 use Illuminate\Support\Facades\Http; //built-in HTTP client to send GET requests to external APIS - JSearch API
+use Throwable;
 
 class FetchJSearchJobs extends Command //dia tukar normal PHP class jadi Laravel Command class, so boleh run command line interface (CLI) dalam Laravel
 {
@@ -103,16 +104,25 @@ class FetchJSearchJobs extends Command //dia tukar normal PHP class jadi Laravel
             $this->line("\nFetching [{$role->role_name}] -> \"{$query}\""); //prints text kaler putih, also in terminal
 
             // Send GET request to JSearch API (country=my, num_pages=2 -> up to 20 jobs per role)
+            try{
             $response = Http::withHeaders([
                 'X-RapidAPI-Key'  => $apiKey,
                 'X-RapidAPI-Host' => $apiHost,
                 'Accept'          => 'application/json',
-            ])->timeout(30)->get('https://jsearch.p.rapidapi.com/search-v2', [
-                'query'       => $query,
-                'country'     => 'my',
-                'date_posted' => $datePosted,
-                'num_pages'   => '2', //num of pages to fetch (10 jobs per page, so 2 pages = up to 20 jobs per role)
+            ])
+            ->timeout(60) // tunggu sehingga 60 saat sebelum timeout
+                ->retry(2, 2000, throw: false) // cuba semula 2 kali (selang 2 saat) kalau API slow/hiccup
+                ->get('https://jsearch.p.rapidapi.com/search-v2', [
+                    'query'       => $query,
+                    'country'     => 'my',
+                    'date_posted' => $datePosted,
+                    'num_pages'   => '2', // num of pages to fetch (10 jobs per page, so 2 pages = up to 20 jobs per role)
             ]);
+        } catch (Throwable $e) {
+            $this->error("  [CONNECTION TIMEOUT/ERROR] {$e->getMessage()}");
+                sleep(2);
+                continue;
+        }            
 
             if (! $response->successful()) {
                 $this->error("  [API ERROR {$response->status()}] " . substr($response->body(), 0, 120));

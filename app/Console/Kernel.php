@@ -12,7 +12,11 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // $schedule->command('inspire')->hourly();
+        // Auto-delete job postings older than 6 months every day at 2:00 AM
+        $schedule->command('model:prune')->dailyAt('02:00');
+
+        // Optional: Automatically fetch new Malaysian IT jobs every Monday at 3:00 AM
+        $schedule->command('jobs:fetch')->weeklyOn(1, '03:00');
     }
 
     /**
