@@ -35,4 +35,8 @@ return [
         'key'  => env('JSEARCH_API_KEY'),
         'host' => env('JSEARCH_API_HOST', 'jsearch.p.rapidapi.com'),
     ],
+
+    'github' => [
+        'token' => env('GITHUB_API_TOKEN'),
+    ],
 ];
