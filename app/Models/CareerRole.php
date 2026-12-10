@@ -30,4 +30,9 @@ class CareerRole extends Model
     {
         return $this->hasMany(Recommendation::class, 'role_id', 'role_id');
     }
+
+    public function questions() 
+    { 
+        return $this->hasMany(Question::class, 'role_id', 'role_id'); 
+    }
 }

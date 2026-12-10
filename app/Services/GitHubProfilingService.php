@@ -9,7 +9,7 @@ use RuntimeException;
 class GitHubProfilingService
 {
     /**
-     * Map file extensions to canonical `skill_name` entries in your `skills` table.
+     * Map file extensions to canonical 'skill_name' entries in your 'skills' table.
      * Follows Oliveira (2023, Section 2.5.3): grouping modified files by file extension.
      */
     private const EXTENSION_TO_SKILL = [
@@ -43,7 +43,7 @@ class GitHubProfilingService
 
     /**
      * Analyse a user's public GitHub commits using Oliveira's (2023) Changed Files metric
-     * and store results in `github_profiles` and `skill_evidences`.
+     * and store results in 'github_profiles' and 'skill_evidences'.
      */
     public function analyseUser(int $userId, int $assessmentId, string $githubUsername): array
     {
@@ -62,7 +62,7 @@ class GitHubProfilingService
 
         $githubUserId = (string) $userResponse->json('id');
 
-        // 2. Upsert record into `github_profiles` (status = processing)
+        // 2. Upsert record into 'github_profiles' (status = processing)
         DB::table('github_profiles')->updateOrInsert(
             ['user_id' => $userId],
             [

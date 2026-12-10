@@ -25,4 +25,9 @@ class Question extends Model
     {
         return $this->hasMany(AssessmentAnswer::class, 'question_id', 'question_id');
     }
+
+    public function careerRole() 
+    { 
+        return $this->belongsTo(CareerRole::class, 'role_id', 'role_id'); 
+    }
 }
