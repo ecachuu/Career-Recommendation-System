@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AssessmentController;
+use App\Http\Controllers\ResultController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -32,9 +33,16 @@ Route::middleware('auth')->group(function () {
 require __DIR__.'/auth.php';
 
 Route::middleware(['auth'])->group(function () {
+    //CRUD dalam AssessmentController (index, create, store, show, destroy)
     Route::get('/assessments', [AssessmentController::class, 'index'])->name('assessments.index');
     Route::get('/assessments/create', [AssessmentController::class, 'create'])->name('assessments.create');
     Route::post('/assessments', [AssessmentController::class, 'store'])->name('assessments.store');
-    Route::get('/assessments/{assessment}', [AssessmentController::class, 'show'])->name('assessments.show');
     Route::delete('/assessments/{assessment}', [AssessmentController::class, 'destroy'])->name('assessments.destroy');
+
+    //resultcontroller
+    Route::get('/results/{assessmentId}', [ResultController::class, 'show'])->name('results.show');
+
+    // GitHub Connect & Refresh endpoints called from Part 2 of the assessment
+    Route::post('/assessments/github/connect', [AssessmentController::class, 'connectGithub'])->name('assessments.github.connect');
+    Route::post('/assessments/github/refresh', [AssessmentController::class, 'refreshGithub'])->name('assessments.github.refresh');
 });
