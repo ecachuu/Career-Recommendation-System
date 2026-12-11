@@ -45,7 +45,7 @@ class GitHubProfilingService
      * Analyse a user's public GitHub commits using Oliveira's (2023) Changed Files metric
      * and store results in 'github_profiles' and 'skill_evidences'.
      */
-    public function analyseUser(int $userId, int $assessmentId, string $githubUsername): array
+    public function analyseUser(int $userId, string $githubUsername, int $assessmentId = null): array
     {
         $githubUsername = trim($githubUsername);
 
@@ -159,7 +159,11 @@ class GitHubProfilingService
             // 5. Clear previous evidences for this profile + assessment before saving fresh results
             DB::table('skill_evidences')
                 ->where('profile_id', $profileId)
-                ->where('assessment_id', $assessmentId)
+                ->when(
+                    is_null($assessmentId),
+                    fn ($q) => $q->whereNull('assessment_id'),
+                    fn ($q) => $q->where('assessment_id', $assessmentId)
+                )
                 ->delete();
 
             // 6. Compute Oliveira (2023) Changed Files percentage:
