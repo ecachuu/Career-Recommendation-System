@@ -1,106 +1,281 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>@yield('title', 'CareerCompass')</title>
 
-{{-- Generates a unique security token per logged-in session so Laravel accepts POST/DELETE requests --}}
-<meta name="csrf-token" content="{{ csrf_token() }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 
-{{-- @yield('title', 'CareerCompass') creates a placeholder slot for the browser tab title.
-     If a child page defines @section('title', 'My Assessments'), that text appears here.
-     Otherwise, it falls back to the default 'CareerCompass'. --}}
-<title>@yield('title', 'CareerCompass')</title>
+  <style>
+    :root {
+      --bg: #f6f4ee;
+      --surface: #ffffff;
+      --subtle: #efece3;
+      --ink: #182b27;
+      --muted: #61736c;
+      --accent: #225c51;
+      --accent-soft: #e4efe9;
+      --coral: #c96e56;
+      --coral-soft: #f7e6e1;
+      --border: #e2ddd1;
+    }
 
-{{-- Loads Google Fonts (Manrope for headings, DM Sans for body text) --}}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "DM Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3 { font-family: "Manrope", sans-serif; letter-spacing: -0.025em; margin: 0; }
+    p { margin: 0; line-height: 1.6; }
+    a { text-decoration: none; color: inherit; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; border: 0; }
 
-<style>
-  /* CSS Variables (--bg, --accent, etc.) define your color theme in one place.
-     Whenever you write var(--accent), CSS automatically uses #225c51 (deep forest green). */
-  :root {
-    --bg: #f6f4ee;          /* Warm off-white page background */
-    --surface: #ffffff;     /* Pure white card background */
-    --subtle: #f3f1ea;      /* Soft beige tint for secondary boxes */
-    --ink: #1d322e;         /* Dark charcoal-green primary text */
-    --muted: #64756e;       /* Muted grey-green secondary text */
-    --accent: #225c51;      /* Primary brand green for buttons & highlights */
-    --accent-soft: #e4efe9; /* Light mint tint for badges & success alerts */
-    --coral: #c96e56;       /* Warm coral accent for the logo dot/em */
-    --border: #e3dfd4;      /* Subtle card border color */
-  }
+    /* Full-Screen Left-Sidebar + Fluid Workspace Shell */
+    .workspace-shell {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+    }
 
-  /* Reset default browser spacing so padding doesn't break card widths */
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "DM Sans", sans-serif; -webkit-font-smoothing: antialiased; }
-  h1, h2, h3 { font-family: "Manrope", sans-serif; letter-spacing: -0.025em; margin: 0; }
-  p { margin: 0; line-height: 1.6; }
-  a { text-decoration: none; }
-  button { font: inherit; cursor: pointer; }
+    /* Left Navigation Rail */
+    .sidebar {
+      background: var(--ink);
+      color: #f3f6f4;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      border-right: 1px solid rgba(255,255,255,0.08);
+    }
 
-  /* Sticky top bar containing the CareerCompass logo and navigation buttons */
-  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); }
-  .topbar-inner { max-width: 960px; margin: 0 auto; height: 64px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
-  .brand { font: 800 19px "Manrope", sans-serif; display: flex; align-items: center; gap: 9px; color: var(--ink); }
-  .brand-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 11px; }
-  .brand em { font-style: normal; color: var(--coral); }
+    .brand {
+      font: 800 20px "Manrope", sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      padding: 4px 8px 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .brand-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--coral);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .brand em { font-style: normal; color: #f2a48f; }
 
-  /* Centers all page content inside a max-width 900px column */
-  .main { max-width: 900px; margin: 0 auto; padding: 36px 20px 88px; }
+    .nav-group { display: grid; gap: 6px; margin-top: 22px; }
+    .nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #8ea39c;
+      padding: 0 12px 6px;
+    }
 
-  /* Reusable button styles (.btn-primary = green, .btn-outline = white with border, .btn-danger = soft red) */
-  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 13px; border: 0; }
-  .btn-primary { background: var(--accent); color: #fff; }
-  .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--ink); }
-  .btn-danger { background: #f7e6e1; color: #9c4a35; }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #cfe0da;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-link.active { background: var(--accent); color: #fff; }
+    .nav-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(201, 110, 86, 0.25);
+      color: #f7c3b4;
+    }
 
-  /* Flash message banner shown when controller redirects with ->with('success', '...') */
-  .flash-success { background: var(--accent-soft); color: var(--accent); padding: 13px 18px; border-radius: 12px; font-size: 14px; font-weight: 600; margin-bottom: 22px; }
-  .page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
+    .sidebar-footer {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 18px;
+      display: grid;
+      gap: 12px;
+    }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 6px 8px;
+    }
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font: 800 14px "Manrope", sans-serif;
+      flex-shrink: 0;
+    }
 
-  /* Card layout for past assessment rows in table.blade.php */
-  .history-list { display: grid; gap: 14px; }
-  .history-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 22px 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
-  }
-  .primary-line { font-size: 18px; font-weight: 700; margin: 4px 0 6px; }
-  .alt-line { font-size: 13px; color: var(--muted); }
-  .actions { display: flex; gap: 8px; align-items: center; }
-</style>
+    /* Full-Width Fluid Content Area */
+    .workspace-main {
+      width: 100%;
+      padding: 36px 44px 72px;
+    }
 
-{{-- @stack('styles') is an empty hook where child views (like show.blade.php) can inject extra <style> tags --}}
-@stack('styles')
+    /* Shared Buttons & Cards */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #1a473e; }
+    .btn-coral { background: var(--coral); color: #fff; }
+    .btn-coral:hover { background: #b45c45; }
+    .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--ink); }
+    .btn-outline:hover { background: var(--subtle); }
+    .btn-danger { background: var(--coral-soft); color: #9c4a35; }
+    .btn-danger:hover { background: #efd4cc; }
+
+    .surface-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 28px;
+    }
+
+    .flash-success {
+      background: var(--accent-soft);
+      border: 1px solid #b5cfc1;
+      color: var(--accent);
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 900px) {
+      .workspace-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .workspace-main { padding: 24px 20px 60px; }
+    }
+  </style>
+  @stack('styles')
 </head>
 <body>
+  @php
+    $navUser = Auth::user();
+    $navUserId = $navUser->user_id ?? $navUser->id;
 
-<header class="topbar">
-  <div class="topbar-inner">
-    {{-- route('dashboard') asks Laravel's routes/web.php for the URL named 'dashboard' (/dashboard) --}}
-    <a class="brand" href="{{ route('dashboard') }}"><span class="brand-dot">CC</span><span>career<em>compass</em></span></a>
-    <div style="display:flex; gap:10px;">
-      <a href="{{ route('dashboard') }}" class="btn btn-outline">Dashboard</a>
-      {{-- Links to AssessmentController@index (GET /assessments) --}}
-      <a href="{{ route('assessments.index') }}" class="btn btn-outline">My Assessments</a>
-      {{-- Links to AssessmentController@create (GET /assessments/create) --}}
-      <a href="{{ route('assessments.create') }}" class="btn btn-primary">+ New Assessment</a>
-    </div>
+    // Check if the student has an unfinished 'in_progress' draft
+    $activeDraft = \Illuminate\Support\Facades\DB::table('assessments')
+        ->where('user_id', $navUserId)
+        ->where('status', 'in_progress')
+        ->orderByDesc('assessment_id')
+        ->first();
+
+    // Fetch ONLY the latest completed assessment (never a long history list)
+    $latestCompleted = \Illuminate\Support\Facades\DB::table('assessments')
+        ->where('user_id', $navUserId)
+        ->where('status', 'completed')
+        ->orderByDesc('completed_at')
+        ->orderByDesc('assessment_id')
+        ->first();
+  @endphp
+
+  <div class="workspace-shell">
+    <!-- Persistent Left Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <a class="brand" href="{{ route('dashboard') }}">
+          <span class="brand-dot">CC</span>
+          <span>career<em>compass</em></span>
+        </a>
+
+        <div class="nav-group">
+          <div class="nav-label">Workspace</div>
+
+          <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+            <span>Dashboard</span>
+          </a>
+
+          <a href="{{ $activeDraft ? route('assessments.create', ['draft' => $activeDraft->assessment_id]) : route('assessments.create') }}"
+             class="nav-link {{ request()->routeIs('assessments.create') ? 'active' : '' }}">
+            <span>{{ $activeDraft ? 'Continue Assessment' : 'Take Assessment' }}</span>
+            @if ($activeDraft)
+              <span class="nav-pill">Draft</span>
+            @endif
+          </a>
+
+          @if ($latestCompleted)
+            <a href="{{ route('results.show', $latestCompleted->assessment_id) }}"
+               class="nav-link {{ request()->routeIs('results.show') ? 'active' : '' }}">
+              <span>Latest Result</span>
+            </a>
+          @endif
+
+          <a href="{{ route('profile.edit') }}" class="nav-link {{ request()->routeIs('profile.edit') ? 'active' : '' }}">
+            <span>Edit Profile</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar">{{ strtoupper(substr($navUser->name, 0, 1)) }}</div>
+          <div style="min-width:0;">
+            <div style="font-size:14px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ $navUser->name }}</div>
+            <div style="font-size:12px; color:#9bb0a9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ $navUser->email }}</div>
+          </div>
+        </div>
+
+        <form method="POST" action="{{ route('logout') }}" style="margin:0;">
+          @csrf
+          <button type="submit" class="btn" style="width:100%; background:rgba(255,255,255,0.08); color:#f2c2b4; justify-content:center;">
+            Log out
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Full-Width Right Workspace -->
+    <main class="workspace-main">
+      @if ($message = Session::get('success'))
+        <div class="flash-success">{{ $message }}</div>
+      @endif
+
+      @yield('content')
+    </main>
   </div>
-</header>
-
-<main class="main">
-  {{-- @yield('content') is the main slot replaced by @section('content') in index.blade.php or show.blade.php --}}
-  @yield('content')
-</main>
-
+  @stack('scripts')
 </body>
 </html>

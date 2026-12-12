@@ -38,7 +38,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/assessments/create', [AssessmentController::class, 'create'])->name('assessments.create');
     Route::post('/assessments', [AssessmentController::class, 'store'])->name('assessments.store');
     Route::delete('/assessments/{assessment}', [AssessmentController::class, 'destroy'])->name('assessments.destroy');
-
+    // untuk button save and exit masa assessment
+    Route::post('/assessments/save-draft', [AssessmentController::class, 'saveDraft'])->name('assessments.save-draft');
+    
     //resultcontroller
     Route::get('/results/{assessmentId}', [ResultController::class, 'show'])->name('results.show');
 

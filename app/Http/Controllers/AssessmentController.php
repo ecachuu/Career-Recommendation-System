@@ -20,7 +20,7 @@ class AssessmentController extends Controller
     {
         $assessments = DB::table('assessments')
             ->where('user_id', Auth::id())
-            ->orderByDesc('completed_at')
+            ->orderByDesc('assessment_id') // Order by newest assessment_id so 'in_progress' drafts (where completed_at is NULL) sort cleanly
             ->get();
 
         foreach ($assessments as $assessment) {
@@ -38,14 +38,15 @@ class AssessmentController extends Controller
             $assessment->alternative_careers = $topThree->slice(1, 2)->values();
         }
 
-        return view('assessments.index', compact('assessments')); //passess $assessments to resources/views/assessments/index.blade.php
+        return view('dashboard', compact('assessments')); //passess $assessments to resources/views/dashboard.blade.php
     }
 
     /**
      * SHOW 4-STEP ASSESSMENT PAGE
      * Loads questions from `questions` (seeded by QuestionSeeder) + existing GitHub evidence from `github_profiles` & `skill_evidences`.
+     * Also supports resuming an existing 'in_progress' draft if ?draft=ID is passed (or if an active draft exists).
      */
-    public function create()
+    public function create(Request $request)
     {
         // Part 1: Career Interest questions (question_order 1-10 from QuestionSeeder)
         $interestQuestions = DB::table('questions')
@@ -61,6 +62,25 @@ class AssessmentController extends Controller
             ->orderBy('questions.question_order')
             ->select('questions.*', 'skills.skill_name')
             ->get();
+
+        // Check if resuming a saved 'in_progress' draft assessment (?draft=ID)
+        $draftAssessment = null;
+        $savedAnswers = [];
+
+        if ($request->filled('draft')) {
+            $draftAssessment = DB::table('assessments')
+                ->where('assessment_id', (int) $request->draft)
+                ->where('user_id', Auth::id())
+                ->where('status', 'in_progress')
+                ->first();
+
+            if ($draftAssessment) {
+                $savedAnswers = DB::table('assessment_answers')
+                    ->where('assessment_id', $draftAssessment->assessment_id)
+                    ->pluck('answer_value', 'question_id')
+                    ->toArray();
+            }
+        }
 
         // Part 2 & Part 4: Check if the logged-in user already linked a GitHub profile in `github_profiles`
         $githubProfile = DB::table('github_profiles')
@@ -86,7 +106,7 @@ class AssessmentController extends Controller
         }
 
         // Timestamp passed into a hidden form input so `assessments.started_at` records when the user opened the page
-        $startedAt = now()->toDateTimeString();
+        $startedAt = $draftAssessment->started_at ?? now()->toDateTimeString();
 
         // compact(...) passes these variables to resources/views/assessments/create.blade.php 
         return view('assessments.create', compact(
@@ -94,8 +114,68 @@ class AssessmentController extends Controller
             'skillQuestions',
             'githubProfile',
             'githubEvidences',
-            'startedAt'
+            'startedAt',
+            'draftAssessment',
+            'savedAnswers'
         ));
+    }
+
+    /**
+     * SAVE & EXIT DRAFT: Stores partial answers with status = 'in_progress' so the student can resume later.
+     */
+    public function saveDraft(Request $request)
+    {
+        $request->validate([
+            'draft_id'  => 'nullable|integer',
+            'answers'   => 'nullable|array',
+            'answers.*' => 'integer|min:0|max:5',
+        ]);
+
+        DB::transaction(function () use ($request) {
+            $draftId = $request->input('draft_id');
+
+            // Check if updating an existing 'in_progress' draft belonging to this user
+            $existingDraft = $draftId
+                ? DB::table('assessments')
+                    ->where('assessment_id', $draftId)
+                    ->where('user_id', Auth::id())
+                    ->where('status', 'in_progress')
+                    ->first()
+                : null;
+
+            if ($existingDraft) {
+                $assessmentId = $existingDraft->assessment_id;
+            } else {
+                // Insert new 'in_progress' draft row in `assessments`
+                $assessmentId = DB::table('assessments')->insertGetId([
+                    'user_id'      => Auth::id(),
+                    'status'       => 'in_progress',
+                    'started_at'   => $request->started_at ?? now(),
+                    'completed_at' => null,
+                ], 'assessment_id');
+            }
+
+            // Replace any previously saved draft answers with the latest partial answers
+            DB::table('assessment_answers')
+                ->where('assessment_id', $assessmentId)
+                ->delete();
+
+            $answerRows = [];
+            foreach ($request->input('answers', []) as $questionId => $answerValue) {
+                $answerRows[] = [
+                    'assessment_id' => $assessmentId,
+                    'question_id'   => (int) $questionId,
+                    'answer_value'  => (int) $answerValue,
+                ];
+            }
+
+            if (! empty($answerRows)) {
+                DB::table('assessment_answers')->insert($answerRows);
+            }
+        });
+
+        return redirect()->route('dashboard') //redirect to dashboard after saving draft
+            ->with('success', 'Progress saved! You can resume your assessment anytime.');
     }
 
     /**
@@ -177,7 +257,12 @@ class AssessmentController extends Controller
         // Load all 28 rows from `questions` so we validate every question_id dynamically
         $questions = DB::table('questions')->get();
 
-        $rules = ['answers' => 'required|array'];
+        $rules = [
+            'draft_id'       => 'nullable|integer',
+            'answers'        => 'required|array',
+            'extra_skills'   => 'nullable|array',
+            'extra_skills.*' => 'nullable|integer|min:0|max:5',
+        ];
         foreach ($questions as $q) {
             // Skill questions allow 0-5 ("0 = No experience"); Interest questions require 1-5
             $min = ($q->question_type === 'skill') ? 0 : 1;
@@ -190,13 +275,29 @@ class AssessmentController extends Controller
 
         // DB::transaction ensures all inserts/updates succeed together or roll back cleanly on error
         $assessmentId = DB::transaction(function () use ($request) { //DB::transaction() ensures all inserts/updates succeed together or roll back cleanly on error
-            // 1. Insert row into `assessments` (status starts as 'in_progress'; RecommendationService updates it to 'completed')
-            $id = DB::table('assessments')->insertGetId([ // insertGetId() inserts the new assessment row and returns the auto-incremented assessment_id
-                'user_id'      => Auth::id(),
-                'status'       => 'in_progress',
-                'started_at'   => $request->started_at ?? now(),
-                'completed_at' => null,
-            ], 'assessment_id'); // 2nd parameter 'assessment_id' is required by PostgreSQL for custom PK names
+            $draftId = $request->input('draft_id');
+
+            // Check if the user was resuming an existing 'in_progress' draft
+            $existingDraft = $draftId
+                ? DB::table('assessments')
+                    ->where('assessment_id', $draftId)
+                    ->where('user_id', Auth::id())
+                    ->where('status', 'in_progress')
+                    ->first()
+                : null;
+
+            if ($existingDraft) {
+                $id = $existingDraft->assessment_id;
+                DB::table('assessment_answers')->where('assessment_id', $id)->delete();
+            } else {
+                // 1. Insert row into `assessments` (status starts as 'in_progress'; RecommendationService updates it to 'completed')
+                $id = DB::table('assessments')->insertGetId([ // insertGetId() inserts the new assessment row and returns the auto-incremented assessment_id
+                    'user_id'      => Auth::id(),
+                    'status'       => 'in_progress',
+                    'started_at'   => $request->started_at ?? now(),
+                    'completed_at' => null,
+                ], 'assessment_id'); // 2nd parameter 'assessment_id' is required by PostgreSQL for custom PK names
+            }
 
             // 2. Build bulk insert array for `assessment_answers`
             // Note: If the user adjusted any rating in Part 4 Review & Submit, $request->answers already holds the final adjusted value
@@ -226,7 +327,8 @@ class AssessmentController extends Controller
         });
 
         // 4. Run Weighted Sum Model (50% Skill Match + 50% Career Interest) from RecommendationService.php
-        $recommendationService->generateForAssessment($assessmentId);
+        // Pass any optional extra_skills ratings the student confirmed in Part 4 for GitHub-detected languages
+        $recommendationService->generateForAssessment($assessmentId, $request->input('extra_skills', []));
 
         // Redirect to results.show with flash message
         return redirect()->route('results.show', $assessmentId)
@@ -243,7 +345,7 @@ class AssessmentController extends Controller
             ->where('user_id', Auth::id())
             ->delete();
 
-        return redirect()->route('assessments.index')
+        return redirect()->route('dashboard')
             ->with('success', 'Assessment record deleted successfully.');
     }
 }

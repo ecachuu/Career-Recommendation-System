@@ -7,9 +7,6 @@
 @endpush
 
 @section('content')
-  @if (session('success'))
-    <div class="flash-success">{{ session('success') }}</div>
-  @endif
 
   <div class="hero-header">
     <div>
@@ -31,10 +28,10 @@
   </nav>
 
   {{-- Separate Partial Files for Each Tab --}}
-  @include('assessments.partials.result-matches')
-  @include('assessments.partials.result-skills')
-  @include('assessments.partials.result-explore')
-  @include('assessments.partials.result-method')
+  @include('result.partials.result-matches')
+  @include('result.partials.result-skills')
+  @include('result.partials.result-explore')
+  @include('result.partials.result-method')
 
   <div class="bottom-actions">
     <a href="{{ route('dashboard') }}" class="btn btn-outline btn-pill">← Back to User Dashboard</a>

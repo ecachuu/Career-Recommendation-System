@@ -86,33 +86,42 @@ class GitHubProfilingService
                 'per_page' => 10,
             ]);
 
+            if (in_array($reposResponse->status(), [403, 429])) {
+                throw new RuntimeException('GitHub API rate limit reached. Please add a GITHUB_TOKEN in .env or try again shortly.');
+            }
+
             $repos = collect($reposResponse->json() ?? [])
                 ->where('fork', false)
                 ->values();
 
-            // Lookup canonical skill_name => skill_id from PostgreSQL
-            $skillNameToId = DB::table('skills')
+            // Only match skills that exist in PostgreSQL `skills` AND are mapped to at least one role in `role_skills`
+                $skillNameToId = DB::table('skills')
+                ->whereIn('skill_id', DB::table('role_skills')->select('skill_id'))
                 ->pluck('skill_id', 'skill_name')
                 ->toArray();
 
             $fileCountsBySkillId = [];
             $totalChangedFiles = 0;
 
-            // 4. Inspect commits authored by this user across their public repositories
+            // 4. Inspect recent commits across the user's owned public repositories
             foreach ($repos as $repo) {
                 $repoName = $repo['name'] ?? null;
                 if (! $repoName) {
                     continue;
                 }
 
-                // Fetch up to 10 recent commits authored by the user in this repository
+                // Fetch up to 10 recent commits in this owned repository (do not filter by author email
+                // so commits pushed with a different local git config user.email are still counted)
                 $commitsResponse = $this->githubClient()->get(
                     "https://api.github.com/repos/{$githubUsername}/{$repoName}/commits",
                     [
-                        'author'   => $githubUsername,
                         'per_page' => 10,
                     ]
                 );
+
+                if (in_array($commitsResponse->status(), [403, 429])) {
+                    throw new RuntimeException('GitHub API rate limit reached. Please add a GITHUB_TOKEN in .env or try again shortly.');
+                }
 
                 if ($commitsResponse->failed()) {
                     continue;

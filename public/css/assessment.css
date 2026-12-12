@@ -24,25 +24,25 @@
   /* Utility class toggled by JS (el.classList.toggle('hidden', ...)) to switch between Parts 1–4 */
   .hidden { display: none !important; }
 
-  /* Sticky Top Navigation Bar + 4-Part Step Pills + Progress Bar */
-  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
-  .topbar-inner { max-width: 960px; margin: 0 auto; height: 64px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
-  .brand { font: 800 19px "Manrope", sans-serif; display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); }
-  .brand-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 11px; }
+  /* Sticky Top Navigation Bar + 4-Part Step Pills + Progress Bar (Full-Width Workspace) */
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; width: 100%; }
+  .topbar-inner { width: 100%; height: 68px; padding: 0 44px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { font: 800 20px "Manrope", sans-serif; display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+  .brand-dot { width: 32px; height: 32px; border-radius: 10px; background: var(--coral); color: #fff; display: grid; place-items: center; font-size: 12px; }
   .brand em { font-style: normal; color: var(--coral); }
 
-  .step-tabs { max-width: 960px; margin: 0 auto; padding: 0 24px 12px; display: flex; gap: 8px; overflow-x: auto; }
-  .step-tab { background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 999px; white-space: nowrap; }
+  .step-tabs { width: 100%; padding: 0 44px 14px; display: flex; gap: 10px; overflow-x: auto; }
+  .step-tab { background: transparent; color: var(--muted); font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 999px; white-space: nowrap; }
   .step-tab.active { background: var(--ink); color: #fff; }             /* Current active step */
   .step-tab.done { color: var(--accent); background: var(--accent-soft); } /* Completed earlier steps */
 
-  .progress-track { height: 3px; background: var(--border); width: 100%; }
+  .progress-track { height: 4px; background: var(--border); width: 100%; }
   .progress-fill { height: 100%; background: var(--accent); width: 25%; transition: width 0.25s ease; }
 
-  /* Centered 780px Single-Column Assessment Container */
-  .main { max-width: 780px; margin: 0 auto; padding: 40px 20px 96px; }
+  /* Full-Width Fluid Assessment Container */
+  .main { width: 100%; padding: 36px 44px 96px; }
   .section-kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 8px; }
-  .section-title { font-size: clamp(24px, 3.2vw, 32px); margin-bottom: 8px; }
+  .section-title { font-size: clamp(26px, 3vw, 34px); margin-bottom: 8px; }
   .section-sub { font-size: 15px; color: var(--muted); margin-bottom: 28px; }
 
   /* Reusable Action Buttons */

@@ -14,8 +14,11 @@ class RecommendationService
     /**
      * Calculate WSM scores across all 10 career roles for a given assessment,
      * persist them into `recommendations`, and return all roles ranked highest to lowest.
+     *
+     * @param int   $assessmentId
+     * @param array $extraSkillRatings Optional [skill_id => 0..5] confirmed by the student in Part 4 for GitHub-detected skills outside the 18-skill questionnaire
      */
-    public function generateForAssessment(int $assessmentId): Collection //type hinting: return type is Collection, input parameter is assessmentId
+    public function generateForAssessment(int $assessmentId, array $extraSkillRatings = []): Collection //type hinting: return type is Collection, input parameter is assessmentId
     {
         // 1. Fetch all submitted answers joined with their question mapping (skill_id or role_id)
         $answers = DB::table('assessment_answers as aa') //aa tu alias for assessment_answers table
@@ -36,6 +39,13 @@ class RecommendationService
             ->pluck('answer_value', 'skill_id')
             ->map(fn ($val) => (float) $val) //convert the answer_value (asalnya integer) to float
             ->toArray();
+
+        // Merge any extra GitHub-detected skills that the student explicitly chose to rate in Part 4
+        foreach ($extraSkillRatings as $skillId => $rating) {
+            if ($rating !== '' && $rating !== null) {
+                $userSkillRatings[(int) $skillId] = (float) $rating;
+            }
+        }
 
         // Map: role_id => user's career interest rating (0..5)
         $userInterestRatings = $answers
@@ -117,7 +127,7 @@ class RecommendationService
             $results[] = [
                 'role_id' => $roleId,
                 'role_name' => $role->role_name,
-                'IT_branch' => $role->IT_branch ?? null,
+                'it_branch' => $role->it_branch ?? null,
                 'description' => $role->description ?? null,
                 'skill_match_score' => $skillMatchScore,
                 'interest_score' => $interestScore,

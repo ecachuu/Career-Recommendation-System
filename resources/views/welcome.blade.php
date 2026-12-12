@@ -3,63 +3,166 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CareerCompass — IT Career Guidance</title>
+  <title>CareerCompass — IT Career Guidance for Computing Students</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
   <style>
     :root {
       --bg: #f6f4ee;
       --surface: #ffffff;
-      --sand: #ece6d8;
-      --ink: #1d322e;
-      --muted: #64756e;
+      --subtle: #efece3;
+      --ink: #182b27;
+      --muted: #61736c;
       --accent: #225c51;
+      --accent-soft: #e4efe9;
       --coral: #c96e56;
-      --border: #e3dfd4;
+      --coral-soft: #f7e6e1;
+      --border: #e2ddd1;
     }
+
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font-family: "DM Sans", sans-serif; -webkit-font-smoothing: antialiased; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "DM Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
     h1, h2, h3 { font-family: "Manrope", sans-serif; letter-spacing: -0.03em; margin: 0; }
+    p { margin: 0; line-height: 1.6; }
     a { text-decoration: none; color: inherit; }
 
-    .nav { max-width: 1080px; margin: 0 auto; height: 74px; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; }
-    .brand { font: 800 20px "Manrope", sans-serif; display: flex; align-items: center; gap: 10px; }
-    .brand-dot { width: 30px; height: 30px; border-radius: 9px; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 13px; }
+    /* Top Header */
+    .nav-bar {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand {
+      font: 800 20px "Manrope", sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+    }
+    .brand-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
     .brand em { font-style: normal; color: var(--coral); }
-    .nav-links { display: flex; gap: 10px; align-items: center; }
 
-    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: #1a473e; }
     .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--ink); }
+    .btn-outline:hover { background: var(--subtle); }
 
-    .hero { max-width: 1080px; margin: 20px auto 48px; padding: 0 24px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: center; }
-    .kicker { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: var(--coral); margin-bottom: 10px; }
-    .hero h1 { font-size: clamp(36px, 4.6vw, 54px); line-height: 1.06; margin-bottom: 16px; }
-    .hero p { font-size: 16px; color: var(--muted); line-height: 1.65; max-width: 490px; margin: 0 0 26px; }
-    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    /* Asymmetric Editorial Split */
+    .hero-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 44px 36px 80px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.9fr);
+      gap: 56px;
+      align-items: center;
+    }
+    .kicker {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--coral);
+      margin-bottom: 14px;
+    }
+    .hero-headline {
+      font-size: clamp(38px, 4.8vw, 60px);
+      line-height: 1.06;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+    .hero-sub {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 52ch;
+      margin-bottom: 30px;
+    }
 
-    .hero-visual { background: var(--sand); border-radius: 14px 48px 14px 32px; padding: 18px; }
-    .hero-visual img { width: 100%; height: 320px; object-fit: cover; border-radius: 10px 38px 10px 24px; display: block; background: #dcd6c8; }
+    /* Right Side: Clean Domain Index Sheet (Replaces the empty pill & 3 AI boxes) */
+    .domain-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 30px 32px;
+    }
+    .domain-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .domain-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .domain-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
 
-    .steps { max-width: 1080px; margin: 0 auto 72px; padding: 0 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .step-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; }
-    .step-num { font: 800 12px "Manrope", sans-serif; color: var(--coral); margin-bottom: 10px; }
-    .step-card h3 { font-size: 18px; margin-bottom: 6px; }
-    .step-card p { font-size: 14px; color: var(--muted); line-height: 1.55; margin: 0; }
+    /* Bottom Quiet Strip */
+    .footer-strip {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 36px 40px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
 
-    @media (max-width: 860px) {
-      .hero, .steps { grid-template-columns: 1fr; }
+    @media (max-width: 920px) {
+      .hero-wrap { grid-template-columns: 1fr; gap: 36px; padding-top: 24px; }
     }
   </style>
 </head>
 <body>
-  <header class="nav">
-    <a class="brand" href="{{ url('/') }}"><span class="brand-dot">C</span><span>career<em>compass</em></span></a>
-    <div class="nav-links">
+
+  <header class="nav-bar">
+    <a href="{{ url('/') }}" class="brand">
+      <span class="brand-dot">CC</span>
+      <span>career<em>compass</em></span>
+    </a>
+
+    <div style="display:flex; align-items:center; gap:10px;">
       @auth
-        <a href="{{ route('dashboard') }}" class="btn btn-primary">Go to Dashboard →</a>
+        <a href="{{ route('dashboard') }}" class="btn btn-primary">Go to Workspace →</a>
       @else
         <a href="{{ route('login') }}" class="btn btn-outline">Log in</a>
         <a href="{{ route('register') }}" class="btn btn-primary">Get Started</a>
@@ -67,43 +170,65 @@
     </div>
   </header>
 
-  <section class="hero">
+  <main class="hero-wrap">
+    <!-- Left Column: Bold Editorial Headline & Single Primary Action -->
     <div>
       <div class="kicker">For Computing & IT Students</div>
-      <h1>Find the IT career path that actually fits you.</h1>
-      <p>Combine your career interests, self-assessed technical skills, and optional GitHub repository activity to compare 10 IT roles backed by real job-posting data.</p>
-      <div class="hero-actions">
+      <h1 class="hero-headline">
+        Find the IT career path that <span style="color:var(--accent);">actually fits you.</span>
+      </h1>
+      <p class="hero-sub">
+        Combine your work interests, hands-on technical skills, and optional GitHub repository activity to see where you stand across 10 real-world IT roles.
+      </p>
+
+      <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
         @auth
-          <a href="{{ route('assessments.create') }}" class="btn btn-primary">Start Assessment →</a>
-          <a href="{{ route('dashboard') }}" class="btn btn-outline">View Dashboard</a>
+          <a href="{{ route('dashboard') }}" class="btn btn-primary" style="padding:14px 28px;">Open Your Dashboard →</a>
         @else
-          <a href="{{ route('register') }}" class="btn btn-primary">Create Free Account →</a>
-          <a href="{{ route('login') }}" class="btn btn-outline">Log in</a>
+          <a href="{{ route('register') }}" class="btn btn-primary" style="padding:14px 28px;">Create Free Account →</a>
+          <span style="font-size:13px; color:var(--muted);">Takes ~5 minutes · Save & resume anytime</span>
         @endauth
       </div>
     </div>
 
-    <div class="hero-visual">
-      <img src="{{ asset('images/hero-students.jpg') }}" alt="IT students working on laptops" onerror="this.style.display='none'">
-    </div>
-  </section>
+    <!-- Right Column: The 5 IT Domains Covered -->
+    <div class="domain-sheet">
+      <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); margin-bottom:6px;">
+        5 Core IT Areas Covered
+      </div>
+      <h2 style="font-size:20px; margin-bottom:14px;">10 Roles Evaluated</h2>
 
-  <section class="steps">
-    <div class="step-card">
-      <div class="step-num">01 · INTERESTS & SKILLS</div>
-      <h3>4-Step Guided Assessment</h3>
-      <p>Rate 10 core IT work activities and 18 technical skills on a clear 0–5 proficiency scale.</p>
+      <div class="domain-row">
+        <strong style="font-size:15px;">Software Development & Testing</strong>
+        <span class="domain-pill" style="background:#e3f1ec; color:#1c5b4f;">2 Roles</span>
+      </div>
+
+      <div class="domain-row">
+        <strong style="font-size:15px;">Data & Artificial Intelligence</strong>
+        <span class="domain-pill" style="background:#fdf0dc; color:#9a5b13;">2 Roles</span>
+      </div>
+
+      <div class="domain-row">
+        <strong style="font-size:15px;">Cybersecurity</strong>
+        <span class="domain-pill" style="background:#fbe7e2; color:#a4442d;">2 Roles</span>
+      </div>
+
+      <div class="domain-row">
+        <strong style="font-size:15px;">Cloud & Infrastructure</strong>
+        <span class="domain-pill" style="background:#e6eef8; color:#274f7d;">2 Roles</span>
+      </div>
+
+      <div class="domain-row">
+        <strong style="font-size:15px;">UI/UX & Product</strong>
+        <span class="domain-pill" style="background:#f2e8f5; color:#693675;">2 Roles</span>
+      </div>
     </div>
-    <div class="step-card">
-      <div class="step-num">02 · GITHUB EVIDENCE</div>
-      <h3>Verify with Real Code</h3>
-      <p>Connect your GitHub username to inspect changed files across public repos before submitting.</p>
-    </div>
-    <div class="step-card">
-      <div class="step-num">03 · WSM RANKING</div>
-      <h3>Ranked Role Matches</h3>
-      <p>Get your top primary career match, two alternatives, and current job-posting skill trends.</p>
-    </div>
-  </section>
+  </main>
+
+  <footer class="footer-strip">
+    <span>Built for IT & Computing undergraduates exploring career directions.</span>
+    <span>10 Interest Questions · Optional GitHub Sync · 18 Technical Skills</span>
+  </footer>
+
 </body>
 </html>

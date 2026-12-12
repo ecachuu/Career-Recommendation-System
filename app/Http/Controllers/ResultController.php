@@ -28,7 +28,7 @@ class ResultController extends Controller
             ->select(
                 'career_roles.role_id',
                 'career_roles.role_name',
-                'career_roles.IT_branch',
+                'career_roles.it_branch',
                 'career_roles.description',
                 'recommendations.skill_match_score',
                 'recommendations.interest_score',
@@ -85,7 +85,7 @@ class ResultController extends Controller
                 'id'       => $r->role_id,
                 'rank'     => $idx + 1,
                 'name'     => $r->role_name,
-                'branch'   => $r->IT_branch,
+                'branch'   => $r->it_branch,
                 'desc'     => $r->description,
                 'fit'      => round((float) $r->final_score, 1),
                 'skill'    => round((float) $r->skill_match_score, 1),
