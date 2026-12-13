@@ -20,16 +20,18 @@ class AuthenticatedSessionController extends Controller
         return view('auth.login');
     }
 
-    /**
-     * Handle an incoming authentication request.
-     */
+    //admins masuk straight into admin dashboard
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
 
         $request->session()->regenerate();
 
-        return redirect()->intended(RouteServiceProvider::HOME);
+        $redirectRoute = Auth::user()->user_role === 'admin'
+            ? route('admin.dashboard')
+            : RouteServiceProvider::HOME;
+
+        return redirect()->intended($redirectRoute);
     }
 
     /**

@@ -5,6 +5,9 @@ use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\ResultController;
 use Illuminate\Support\Facades\Route;
 
+//untuk admin punyaaa
+use App\Http\Controllers\AdminController;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -21,6 +24,10 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
+    if (auth()->user()->user_role === 'admin') {
+        return redirect()->route('admin.dashboard');
+    }
+
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -47,4 +54,18 @@ Route::middleware(['auth'])->group(function () {
     // GitHub Connect & Refresh endpoints called from Part 2 of the assessment
     Route::post('/assessments/github/connect', [AssessmentController::class, 'connectGithub'])->name('assessments.github.connect');
     Route::post('/assessments/github/refresh', [AssessmentController::class, 'refreshGithub'])->name('assessments.github.refresh');
+
+    //untuk admin punyaa
+    Route::middleware(['auth', 'admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+
+        Route::get('/schedule', [AdminController::class, 'schedule'])->name('schedule.index');
+        Route::post('/schedule', [AdminController::class, 'storeSchedule'])->name('schedule.store');
+
+        Route::get('/status', [AdminController::class, 'status'])->name('status.index');
+        Route::get('/postings', [AdminController::class, 'postings'])->name('postings.index');
+    });
 });

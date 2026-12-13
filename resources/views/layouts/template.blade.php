@@ -222,30 +222,58 @@
         </a>
 
         <div class="nav-group">
-          <div class="nav-label">Workspace</div>
+          @if ($navUser->user_role === 'admin')
+            <div class="nav-label">Workspace</div>
 
-          <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-            <span>Dashboard</span>
-          </a>
+            <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+              <span>Dashboard</span>
+            </a>
 
-          <a href="{{ $activeDraft ? route('assessments.create', ['draft' => $activeDraft->assessment_id]) : route('assessments.create') }}"
-             class="nav-link {{ request()->routeIs('assessments.create') ? 'active' : '' }}">
-            <span>{{ $activeDraft ? 'Continue Assessment' : 'Take Assessment' }}</span>
-            @if ($activeDraft)
-              <span class="nav-pill">Draft</span>
+            <div class="nav-label" style="margin-top:16px;">System Management</div>
+
+            <a href="{{ route('admin.schedule.index') }}" class="nav-link {{ request()->routeIs('admin.schedule.*') ? 'active' : '' }}">
+              <span>Retrieval Schedule</span>
+            </a>
+
+            <a href="{{ route('admin.status.index') }}" class="nav-link {{ request()->routeIs('admin.status.*') ? 'active' : '' }}">
+              <span>Retrieval Status</span>
+            </a>
+
+            <a href="{{ route('admin.postings.index') }}" class="nav-link {{ request()->routeIs('admin.postings.*') ? 'active' : '' }}">
+              <span>Retrieved Job Postings</span>
+            </a>
+
+            <div class="nav-label" style="margin-top:16px;">Account</div>
+
+            <a href="{{ route('profile.edit') }}" class="nav-link {{ request()->routeIs('profile.edit') ? 'active' : '' }}">
+              <span>Account Settings</span>
+            </a>
+          @else
+            <div class="nav-label">Workspace</div>
+
+            <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+              <span>Dashboard</span>
+            </a>
+
+            <a href="{{ $activeDraft ? route('assessments.create', ['draft' => $activeDraft->assessment_id]) : route('assessments.create') }}"
+               class="nav-link {{ request()->routeIs('assessments.create') ? 'active' : '' }}">
+              <span>{{ $activeDraft ? 'Continue Assessment' : 'Take Assessment' }}</span>
+              @if ($activeDraft)
+                <span class="nav-pill">Draft</span>
+              @endif
+            </a>
+
+            @if ($latestCompleted)
+              <a href="{{ route('results.show', $latestCompleted->assessment_id) }}"
+                 class="nav-link {{ request()->routeIs('results.show') ? 'active' : '' }}">
+                <span>Latest Result</span>
+              </a>
             @endif
-          </a>
 
-          @if ($latestCompleted)
-            <a href="{{ route('results.show', $latestCompleted->assessment_id) }}"
-               class="nav-link {{ request()->routeIs('results.show') ? 'active' : '' }}">
-              <span>Latest Result</span>
+            <a href="{{ route('profile.edit') }}" class="nav-link {{ request()->routeIs('profile.edit') ? 'active' : '' }}">
+              <span>Edit Profile</span>
             </a>
           @endif
-
-          <a href="{{ route('profile.edit') }}" class="nav-link {{ request()->routeIs('profile.edit') ? 'active' : '' }}">
-            <span>Edit Profile</span>
-          </a>
         </div>
       </div>
 
