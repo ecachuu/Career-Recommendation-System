@@ -20,7 +20,15 @@ use App\Http\Controllers\AdminController;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    $careerAreas = DB::table('career_roles')
+        ->select('it_branch', DB::raw('COUNT(*) as role_count'))
+        ->groupBy('it_branch')
+        ->orderBy('it_branch')
+        ->get();
+
+    $totalRoles = $careerAreas->sum('role_count');
+
+    return view('welcome', compact('careerAreas', 'totalRoles'));
 });
 
 Route::get('/dashboard', function () {
