@@ -52,9 +52,9 @@
 
           <div class="row-between">
             <label><input type="checkbox" name="remember"> Remember me</label>
-            @if (Route::has('password.request'))
-              <a href="{{ route('password.request') }}">Forgot password?</a>
-            @endif
+            <!-- @if (Route::has('password.request'))
+              //<a href="{{ route('password.request') }}">Forgot password?</a>
+            @endif -->
           </div>
 
           <button type="submit" class="btn-submit">Log in →</button>

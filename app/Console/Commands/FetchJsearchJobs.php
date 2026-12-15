@@ -17,6 +17,7 @@ class FetchJSearchJobs extends Command //dia tukar normal PHP class jadi Laravel
      * - `php artisan jobs:fetch`              -> fetches jobs posted in the last 7 days ('week')
      * - `php artisan jobs:fetch --all`        -> fetches all active jobs ('all')
      * - `php artisan jobs:fetch --schedule=1` -> links this run to schedule_id in retrieval_logs
+     * php artisan schedule: work
      */
     protected $signature = 'jobs:fetch
                             {--all : Fetch all active jobs instead of only the past week}
